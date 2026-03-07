@@ -110,7 +110,11 @@ env:
   # Readarr-specific: metadata API URL for book info
   metadataUrl: https://api.bookinfo.pro
 
-extraEnv: []
+extraEnv:
+  - name: PUID
+    value: "65534"
+  - name: PGID
+    value: "65534"
 # List of envFrom sources, e.g. - secretRef: { name: my-secret }
 extraEnvFrom: []
 

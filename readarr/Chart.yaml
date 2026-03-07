@@ -2,8 +2,8 @@ apiVersion: v2
 name: readarr
 description: Helm chart for Readarr - E-book and audiobook manager
 type: application
-version: 0.1.0
-appVersion: "6"
+version: 0.1.2
+appVersion: "0.1.2"
 keywords:
   - readarr
   - servarr
