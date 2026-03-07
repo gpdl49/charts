@@ -1,0 +1,20 @@
+apiVersion: v2
+name: radarr
+description: Helm chart for Radarr - Movie collection manager
+type: application
+version: 0.1.0
+appVersion: "6"
+keywords:
+  - radarr
+  - servarr
+  - media
+home: https://radarr.video
+sources:
+  - https://github.com/Radarr/Radarr
+maintainers:
+  - name: homestacks
+dependencies:
+  - name: postgresql
+    version: "18.5.5"
+    repository: https://charts.bitnami.com/bitnami
+    condition: database.postgresBitnami.enabled

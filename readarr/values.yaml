@@ -1,0 +1,154 @@
+# Default values for readarr
+# Database mode: sqlite | postgresExternal | cnpgExisting | postgresBitnami
+database:
+  mode: sqlite
+  # Used when mode=postgresExternal
+  postgresExternal:
+    host: ""
+    port: "5432"
+    mainDatabase: readarr
+    logDatabase: readarr-log
+    cacheDatabase: readarr-cache
+    # Use existingSecret for production; when empty, username/password can be set inline (not recommended)
+    existingSecret: ""
+    existingSecretKeys:
+      username: username
+      password: password
+      port: port
+    username: ""
+    password: ""
+    waitForPostgres: true
+  # Used when mode=cnpgExisting
+  cnpgExisting:
+    host: servarr-pg-pooler.default.svc.cluster.local
+    clusterName: servarr-pg
+    owner: servarr
+    existingSecret: servarr-pg-app
+    existingSecretKeys:
+      username: username
+      password: password
+      port: port
+    mainDatabase: readarr
+    logDatabase: readarr-log
+    cacheDatabase: readarr-cache
+    createDatabases: false
+    waitForPostgres: true
+  # Used when mode=postgresBitnami - installs Bitnami PostgreSQL as subchart
+  # Set enabled: true when mode is postgresBitnami
+  postgresBitnami:
+    enabled: false
+    auth:
+      username: readarr
+      password: ""
+      database: readarr
+    cacheDatabase: readarr-cache
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/linuxserver/readarr
+  tag: "1"
+  pullPolicy: IfNotPresent
+
+config:
+  bindAddress: "*"
+  port: 8787
+  sslPort: 6868
+  enableSsl: false
+  launchBrowser: true
+  apiKey: ""
+  authenticationMethod: External
+  authenticationRequired: Enabled
+  branch: develop
+  logLevel: info
+  sslCertPath: ""
+  sslCertPassword: ""
+  urlBase: ""
+  instanceName: Readarr
+  updateMechanism: Docker
+
+nameOverride: ""
+fullnameOverride: ""
+
+persistence:
+  enabled: true
+  storageClass: ""
+  size: 512Mi
+  existingClaim: ""
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    cpu: 2000m
+    memory: 768Mi
+
+initContainer:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+probes:
+  liveness:
+    initialDelaySeconds: 30
+    periodSeconds: 30
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readiness:
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+env:
+  TZ: UTC
+  # Readarr-specific: metadata API URL for book info
+  metadataUrl: https://api.bookinfo.pro
+
+extraEnv: []
+# List of envFrom sources, e.g. - secretRef: { name: my-secret }
+extraEnvFrom: []
+
+mediaMount:
+  enabled: false
+  existingClaim: ""
+  mountPath: /mnt/mediapool/media/
+
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: readarr.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+service:
+  type: ClusterIP
+  port: 80
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Subchart values when database.mode is postgresBitnami
+postgresql:
+  auth:
+    username: readarr
+    password: ""
+    database: readarr
+  initdb:
+    scripts:
+      02-create-log-db.sql: |
+        CREATE DATABASE "readarr-log";
+        GRANT ALL PRIVILEGES ON DATABASE "readarr-log" TO readarr;
+      03-create-cache-db.sql: |
+        CREATE DATABASE "readarr-cache";
+        GRANT ALL PRIVILEGES ON DATABASE "readarr-cache" TO readarr;

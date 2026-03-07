@@ -1,0 +1,20 @@
+apiVersion: v2
+name: sonarr
+description: Helm chart for Sonarr - PVR for Usenet and BitTorrent users
+type: application
+version: 0.1.0
+appVersion: "4"
+keywords:
+  - sonarr
+  - servarr
+  - media
+home: https://sonarr.tv
+sources:
+  - https://github.com/Sonarr/Sonarr
+maintainers:
+  - name: homestacks
+dependencies:
+  - name: postgresql
+    version: "18.5.5"
+    repository: https://charts.bitnami.com/bitnami
+    condition: database.postgresBitnami.enabled

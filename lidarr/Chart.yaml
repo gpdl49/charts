@@ -1,0 +1,20 @@
+apiVersion: v2
+name: lidarr
+description: Helm chart for Lidarr - Music collection manager
+type: application
+version: 0.1.0
+appVersion: "3"
+keywords:
+  - lidarr
+  - servarr
+  - media
+home: https://lidarr.audio
+sources:
+  - https://github.com/Lidarr/Lidarr
+maintainers:
+  - name: homestacks
+dependencies:
+  - name: postgresql
+    version: "18.5.5"
+    repository: https://charts.bitnami.com/bitnami
+    condition: database.postgresBitnami.enabled

@@ -1,0 +1,20 @@
+apiVersion: v2
+name: readarr
+description: Helm chart for Readarr - E-book and audiobook manager
+type: application
+version: 0.1.0
+appVersion: "6"
+keywords:
+  - readarr
+  - servarr
+  - media
+home: https://readarr.com
+sources:
+  - https://github.com/Radarr/Radarr
+maintainers:
+  - name: homestacks
+dependencies:
+  - name: postgresql
+    version: "18.5.5"
+    repository: https://charts.bitnami.com/bitnami
+    condition: database.postgresBitnami.enabled

@@ -1,0 +1,146 @@
+# Default values for prowlarr
+# Database mode: sqlite | postgresExternal | cnpgExisting | postgresBitnami
+database:
+  mode: sqlite
+  # Used when mode=postgresExternal
+  postgresExternal:
+    host: ""
+    port: "5432"
+    mainDatabase: prowlarr
+    logDatabase: prowlarr-log
+    # Use existingSecret for production; when empty, username/password can be set inline (not recommended)
+    existingSecret: ""
+    existingSecretKeys:
+      username: username
+      password: password
+      port: port
+    username: ""
+    password: ""
+    waitForPostgres: true
+  # Used when mode=cnpgExisting
+  cnpgExisting:
+    host: servarr-pg-pooler.default.svc.cluster.local
+    clusterName: servarr-pg
+    owner: servarr
+    existingSecret: servarr-pg-app
+    existingSecretKeys:
+      username: username
+      password: password
+      port: port
+    mainDatabase: prowlarr
+    logDatabase: prowlarr-log
+    createDatabases: false
+    waitForPostgres: true
+  # Used when mode=postgresBitnami - installs Bitnami PostgreSQL as subchart
+  # Set enabled: true when mode is postgresBitnami
+  postgresBitnami:
+    enabled: false
+    auth:
+      username: prowlarr
+      password: ""
+      database: prowlarr
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/linuxserver/prowlarr
+  tag: "2"
+  pullPolicy: IfNotPresent
+
+config:
+  bindAddress: "*"
+  port: 9696
+  sslPort: 6969
+  enableSsl: false
+  launchBrowser: true
+  apiKey: ""
+  authenticationMethod: External
+  authenticationRequired: Enabled
+  branch: main
+  logLevel: info
+  sslCertPath: ""
+  sslCertPassword: ""
+  urlBase: ""
+  instanceName: Radarr
+  updateMechanism: Docker
+
+nameOverride: ""
+fullnameOverride: ""
+
+persistence:
+  enabled: true
+  storageClass: ""
+  size: 512Mi
+  existingClaim: ""
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 512Mi
+  limits:
+    cpu: 2000m
+    memory: 768Mi
+
+initContainer:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+probes:
+  liveness:
+    initialDelaySeconds: 30
+    periodSeconds: 30
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readiness:
+    initialDelaySeconds: 10
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+env:
+  TZ: UTC
+
+extraEnv: []
+# List of envFrom sources, e.g. - secretRef: { name: my-secret }
+extraEnvFrom: []
+
+mediaMount:
+  enabled: false
+  existingClaim: ""
+  mountPath: /mnt/mediapool/media/
+
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: prowlarr.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+service:
+  type: ClusterIP
+  port: 80
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+# Subchart values when database.mode is postgresBitnami
+postgresql:
+  auth:
+    username: prowlarr
+    password: ""
+    database: prowlarr
+  initdb:
+    scripts:
+      02-create-log-db.sql: |
+        CREATE DATABASE "prowlarr-log";
+        GRANT ALL PRIVILEGES ON DATABASE "prowlarr-log" TO prowlarr;
