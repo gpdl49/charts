@@ -30,22 +30,8 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      {{- if eq (include "lidarr.waitForPostgres" .) "true" }}
       initContainers:
-        - name: init-config
-          image: busybox:1.36.1
-          imagePullPolicy: IfNotPresent
-          resources:
-            {{- toYaml .Values.initContainer.resources | nindent 12 }}
-          command:
-            - sh
-            - -c
-            - cp /config-defaults/config.xml /config/config.xml
-          volumeMounts:
-            - name: config
-              mountPath: /config
-            - name: config-defaults
-              mountPath: /config-defaults
-        {{- if eq (include "lidarr.waitForPostgres" .) "true" }}
         - name: wait-for-postgres
           image: postgres:16-alpine
           imagePullPolicy: IfNotPresent
@@ -106,7 +92,7 @@ spec:
                 sleep 2
               done
               echo "Postgres is ready!"
-        {{- end }}
+      {{- end }}
       containers:
         - name: {{ include "lidarr.name" . }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -221,6 +207,10 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /config
+            - name: config-defaults
+              mountPath: /config/config.xml
+              subPath: config.xml
+              readOnly: true
             {{- if .Values.mediaMount.enabled }}
             - name: media
               mountPath: {{ .Values.mediaMount.mountPath }}
