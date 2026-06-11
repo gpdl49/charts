@@ -2,7 +2,7 @@ apiVersion: v2
 name: prowlarr
 description: Helm chart for Prowlarr - Indexer manager for the Arr stack
 type: application
-version: 0.1.3
+version: 0.1.4
 appVersion: "0.1.3"
 keywords:
   - prowlarr
