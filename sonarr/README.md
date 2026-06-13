@@ -72,7 +72,7 @@ Key values (see [values.yaml](values.yaml)):
 
 ## Migration from Existing Manifests
 
-If migrating from the raw manifests in `apps/media/sonarr/`:
+If migrating from the raw manifests in `clusters/centerpoint/media-system/sonarr/`:
 
 1. Set `database.mode=cnpgExisting` and reference your existing `servarr-pg-app` secret
 2. Set `mediaMount.enabled=true` and `mediaMount.existingClaim=media-nfs`
