@@ -21,6 +21,8 @@ data:
       <SslCertPath>{{ .Values.config.sslCertPath }}</SslCertPath>
       <SslCertPassword>{{ .Values.config.sslCertPassword }}</SslCertPassword>
       <UrlBase>{{ .Values.config.urlBase }}</UrlBase>
+      <AllowedHosts>{{ .Values.config.allowedHosts }}</AllowedHosts>
+      <TrustedNetworks>{{ .Values.config.trustedNetworks }}</TrustedNetworks>
       <InstanceName>{{ .Values.config.instanceName }}</InstanceName>
       <UpdateMechanism>{{ .Values.config.updateMechanism }}</UpdateMechanism>
     </Config>

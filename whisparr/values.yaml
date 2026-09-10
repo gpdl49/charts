@@ -61,6 +61,8 @@ config:
   sslCertPath: ""
   sslCertPassword: ""
   urlBase: ""
+  allowedHosts: ""
+  trustedNetworks: ""
   whisparrMetadata: "https://api.whisparr.com/v3/{route}"
   instanceName: Whisparr
   updateMechanism: Docker

@@ -61,6 +61,8 @@ config:
   sslCertPath: ""
   sslCertPassword: ""
   urlBase: ""
+  allowedHosts: ""
+  trustedNetworks: ""
   instanceName: Lidarr
   updateMechanism: Docker
 
