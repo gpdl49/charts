@@ -1,0 +1,37 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"image": {
+			"type": "object",
+			"properties": {
+				"repository": { "type": "string" },
+				"tag": { "type": "string" },
+				"pullPolicy": { "type": "string" }
+			}
+		},
+		"port": { "type": "integer" },
+		"settings": {
+			"type": "object",
+			"properties": {
+				"seed": { "type": "object" },
+				"enforce": { "type": "object" }
+			}
+		},
+		"secretSettings": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"required": ["path", "secretName", "secretKey"],
+				"properties": {
+					"path": { "type": "string" },
+					"secretName": { "type": "string" },
+					"secretKey": { "type": "string" },
+					"mode": { "type": "string", "enum": ["seed", "enforce"] }
+				}
+			}
+		},
+		"ensureDirectories": { "type": "array", "items": { "type": "string" } },
+		"importsSubPath": { "type": "string" }
+	}
+}

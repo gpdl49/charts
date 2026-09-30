@@ -1,0 +1,134 @@
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: docker.io/droppedneedle/droppedneedle
+  tag: "v2.15.0"
+  pullPolicy: IfNotPresent
+
+port: 8688
+
+env:
+  TZ: UTC
+
+extraEnv: []
+extraEnvFrom: []
+
+# DroppedNeedle is configured through its web UI and keeps every setting in
+# /app/config/config.json, which it rewrites itself. A `seed-config` init
+# container (running the app image's own Python) applies the settings below to
+# that file before the app starts:
+#
+# - `seed`: top-level sections written only when absent. Use for sections the
+#   app migrates into its own shape on first read (library_settings grows
+#   UUID-keyed library_roots) or that should stay editable in the UI.
+# - `enforce`: deep-merged on every start, so Git wins over UI edits for the
+#   keys listed. Keys not listed are left alone.
+#
+# Section and key names follow backend/api/v1/schemas/settings.py and
+# backend/services/preferences_service.py in the pinned app version.
+settings:
+  seed:
+    # Mirrors core/config.py _create_default_config, which the app skips when
+    # config.json already exists.
+    user_preferences:
+      primary_types: [album, ep, single]
+      secondary_types: [studio]
+  enforce: {}
+
+# Secret values injected into config.json. `path` is dot-separated from the
+# config root. Values are Fernet-encrypted with DATA_ENC_KEY, as the app stores
+# them; without a key they are written as plaintext and the app re-encrypts
+# them on first read.
+#  - path: oidc_settings.client_secret
+#    secretName: droppedneedle-oidc
+#    secretKey: client_secret
+#    mode: enforce   # or seed
+secretSettings: []
+
+# Stable Fernet key for secrets at rest. Without it the app generates one into
+# /app/config/.env on first start.
+dataEncKey:
+  secretName: ""
+  secretKey: DATA_ENC_KEY
+
+# One PVC holds config (config.json, users DB), cache (library.db, cover
+# cache) and plugins, mounted by subPath.
+persistence:
+  enabled: true
+  storageClass: ""
+  size: 5Gi
+  existingClaim: ""
+
+# Media share holding the library and the download client's completed
+# directory. Mount the common parent so imports are atomic renames.
+mediaMount:
+  enabled: false
+  existingClaim: ""
+  mountPath: /data
+
+# Absolute paths the init container creates before the app starts (library
+# roots, the download category directory). The app does not create its
+# library roots and its scanner fails on a missing one.
+ensureDirectories: []
+
+# Where drag-in imports are staged. Keep it on the media filesystem so
+# imports are renames rather than copies. Relative to mediaMount; empty keeps
+# imports on the app PVC.
+importsSubPath: ""
+
+service:
+  type: ClusterIP
+  port: 80
+  annotations: {}
+
+podAnnotations: {}
+
+podSecurityContext:
+  runAsUser: 65534
+  runAsGroup: 65534
+  runAsNonRoot: true
+  fsGroup: 65534
+  fsGroupChangePolicy: OnRootMismatch
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 512Mi
+  limits:
+    cpu: "2"
+    memory: 2Gi
+
+initContainer:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+probes:
+  # Upgrades run database migrations before the server listens; the image's
+  # own HEALTHCHECK allows 10 minutes.
+  startup:
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 60
+  liveness:
+    periodSeconds: 30
+    timeoutSeconds: 10
+    failureThreshold: 3
+  readiness:
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

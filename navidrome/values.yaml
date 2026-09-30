@@ -1,0 +1,142 @@
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  repository: deluan/navidrome
+  tag: "0.64.2"
+  pullPolicy: IfNotPresent
+
+# Rendered verbatim to navidrome.toml (mounted read-only and loaded through
+# ND_CONFIGFILE). Keys follow https://www.navidrome.org/docs/usage/configuration/options/
+# Nested maps become TOML tables, e.g. `Scanner: {Schedule: "@every 1h"}`.
+# Secrets (PasswordEncryptionKey, LastFM.Secret, ...) belong in extraEnv /
+# extraEnvFrom as ND_* variables, never here. Helm renders YAML numbers as
+# TOML floats; Navidrome's loader coerces them, but the port is kept out of
+# this map (see `port`) so the rendered file stays unambiguous.
+config:
+  Address: 0.0.0.0
+  MusicFolder: /music
+  DataFolder: /data
+  CacheFolder: /data/cache
+
+# Port Navidrome listens on (exported as ND_PORT).
+port: 4533
+
+extraEnv: []
+#  - name: ND_PASSWORDENCRYPTIONKEY
+#    valueFrom:
+#      secretKeyRef:
+#        name: navidrome
+#        key: password-encryption-key
+
+extraEnvFrom: []
+#  - secretRef:
+#      name: navidrome-env
+
+env:
+  TZ: UTC
+
+persistence:
+  enabled: true
+  storageClass: ""
+  size: 2Gi
+  existingClaim: ""
+
+# Music library mount. Navidrome only reads music, so the mount defaults to
+# read-only.
+mediaMount:
+  enabled: false
+  existingClaim: ""
+  mountPath: /music
+  readOnly: true
+
+# Optional oauth2-proxy sidecar. Navidrome has no native OIDC, so the proxy
+# authenticates browser sessions and forwards the user in a header that
+# Navidrome trusts via ExtAuth (set ExtAuth.TrustedSources to 127.0.0.1/32 and
+# ExtAuth.UserHeader to match `userHeader` below). Subsonic and Jellyfin API
+# clients cannot do an OIDC redirect, so their routes skip the proxy's auth and
+# fall back to Navidrome's own credentials. oauth2-proxy strips the identity
+# headers it sets from skipped requests, so clients cannot spoof them.
+oauth2Proxy:
+  enabled: false
+  image:
+    repository: quay.io/oauth2-proxy/oauth2-proxy
+    tag: v7.15.4
+    pullPolicy: IfNotPresent
+  port: 4180
+  providerDisplayName: ""
+  issuerUrl: ""
+  redirectUrl: ""
+  # Existing Secret holding the OIDC client credentials.
+  clientSecret:
+    name: ""
+    clientIdKey: client_id
+    clientSecretKey: client_secret
+  # Existing Secret holding the cookie secret (32 random bytes).
+  cookieSecret:
+    name: ""
+    key: cookie-secret
+  whitelistDomains: ""
+  # Header Navidrome reads the username from (ExtAuth.UserHeader).
+  userHeader: X-Forwarded-Preferred-Username
+  skipAuthRoutes:
+    - ^/ping$
+    - ^/rest/
+    - ^/jellyfin
+    - ^/share/
+    - ^/public/
+  extraEnv: []
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+  service:
+    type: ClusterIP
+    annotations: {}
+
+service:
+  type: ClusterIP
+  port: 80
+  annotations: {}
+
+podAnnotations: {}
+
+podSecurityContext:
+  runAsUser: 65534
+  runAsGroup: 65534
+  runAsNonRoot: true
+  fsGroup: 65534
+  fsGroupChangePolicy: OnRootMismatch
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
+
+probes:
+  liveness:
+    initialDelaySeconds: 30
+    periodSeconds: 30
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readiness:
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

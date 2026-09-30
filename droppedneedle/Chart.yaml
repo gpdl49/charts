@@ -1,0 +1,16 @@
+apiVersion: v2
+name: droppedneedle
+description: Helm chart for DroppedNeedle - music request, discovery and download engine
+type: application
+version: 0.1.0
+appVersion: "v2.15.0"
+keywords:
+  - droppedneedle
+  - music
+  - requests
+  - media
+home: https://www.droppedneedle.com
+sources:
+  - https://github.com/DroppedNeedle/DroppedNeedle
+maintainers:
+  - name: homestacks

@@ -1,0 +1,16 @@
+apiVersion: v2
+name: navidrome
+description: Helm chart for Navidrome - self-hosted music server with Subsonic and Jellyfin APIs
+type: application
+version: 0.1.0
+appVersion: "0.64.2"
+keywords:
+  - navidrome
+  - music
+  - subsonic
+  - media
+home: https://www.navidrome.org
+sources:
+  - https://github.com/navidrome/navidrome
+maintainers:
+  - name: homestacks

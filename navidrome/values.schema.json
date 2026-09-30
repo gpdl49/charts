@@ -1,0 +1,36 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"image": {
+			"type": "object",
+			"properties": {
+				"repository": { "type": "string" },
+				"tag": { "type": "string" },
+				"pullPolicy": { "type": "string" }
+			}
+		},
+		"port": { "type": "integer" },
+		"config": {
+			"type": "object",
+			"not": { "required": ["Port"] }
+		},
+		"mediaMount": {
+			"type": "object",
+			"properties": {
+				"enabled": { "type": "boolean" },
+				"existingClaim": { "type": "string" },
+				"mountPath": { "type": "string" },
+				"readOnly": { "type": "boolean" }
+			}
+		},
+		"oauth2Proxy": {
+			"type": "object",
+			"properties": {
+				"enabled": { "type": "boolean" },
+				"userHeader": { "type": "string" },
+				"skipAuthRoutes": { "type": "array", "items": { "type": "string" } }
+			}
+		}
+	}
+}

@@ -1,0 +1,158 @@
+{{- $dataClaim := .Values.persistence.existingClaim | default (printf "%s-data" (include "droppedneedle.fullname" .)) }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "droppedneedle.fullname" . }}
+  labels:
+    {{- include "droppedneedle.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ include "droppedneedle.fullname" . }}
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "droppedneedle.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "droppedneedle.labels" . | nindent 8 }}
+      annotations:
+        checksum/seed: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      initContainers:
+        # Applies settings.seed / settings.enforce / secretSettings to
+        # config.json. Uses the app image so Fernet matches the app's own.
+        - name: seed-config
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["python", "/seed/seed-config.py"]
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          env:
+            {{- include "droppedneedle.dataEncKeyEnv" . | trim | nindent 12 }}
+            {{- range $index, $secret := .Values.secretSettings }}
+            - name: DN_SECRET_{{ $index }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "secretSettings[].secretName is required" $secret.secretName }}
+                  key: {{ required "secretSettings[].secretKey is required" $secret.secretKey }}
+            {{- end }}
+          volumeMounts:
+            - name: seed
+              mountPath: /seed
+              readOnly: true
+            - name: data
+              mountPath: /app/config
+              subPath: config
+            {{- if .Values.mediaMount.enabled }}
+            - name: media
+              mountPath: {{ .Values.mediaMount.mountPath }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.initContainer.resources | nindent 12 }}
+      containers:
+        - name: {{ include "droppedneedle.name" . }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          env:
+            - name: PORT
+              value: {{ .Values.port | quote }}
+            {{- include "droppedneedle.dataEncKeyEnv" . | trim | nindent 12 }}
+            {{- range $name, $value := .Values.env }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- with .Values.extraEnvFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - containerPort: {{ .Values.port }}
+              name: http
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            {{- toYaml .Values.probes.startup | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            {{- toYaml .Values.probes.liveness | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            {{- toYaml .Values.probes.readiness | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /app/config
+              subPath: config
+            - name: data
+              mountPath: /app/cache
+              subPath: cache
+            - name: data
+              mountPath: /app/plugins
+              subPath: plugins
+            {{- if and .Values.mediaMount.enabled .Values.importsSubPath }}
+            - name: media
+              mountPath: /app/imports
+              subPath: {{ .Values.importsSubPath }}
+            {{- else }}
+            - name: data
+              mountPath: /app/imports
+              subPath: imports
+            {{- end }}
+            - name: tmp
+              mountPath: /tmp
+            {{- if .Values.mediaMount.enabled }}
+            - name: media
+              mountPath: {{ .Values.mediaMount.mountPath }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: seed
+          configMap:
+            name: {{ include "droppedneedle.fullname" . }}-seed
+        - name: data
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ $dataClaim }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        - name: tmp
+          emptyDir: {}
+        {{- if .Values.mediaMount.enabled }}
+        - name: media
+          persistentVolumeClaim:
+            claimName: {{ required "mediaMount.existingClaim is required" .Values.mediaMount.existingClaim }}
+        {{- end }}

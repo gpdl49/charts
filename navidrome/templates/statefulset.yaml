@@ -1,0 +1,187 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "navidrome.fullname" . }}
+  labels:
+    {{- include "navidrome.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ include "navidrome.fullname" . }}
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "navidrome.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "navidrome.labels" . | nindent 8 }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: {{ include "navidrome.name" . }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          env:
+            - name: ND_CONFIGFILE
+              value: /config/navidrome.toml
+            - name: ND_PORT
+              value: {{ include "navidrome.port" . | quote }}
+            {{- range $name, $value := .Values.env }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- with .Values.extraEnvFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - containerPort: {{ include "navidrome.port" . }}
+              name: http
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: http
+            {{- toYaml .Values.probes.liveness | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: http
+            {{- toYaml .Values.probes.readiness | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: data
+              mountPath: {{ .Values.config.DataFolder | default "/data" }}
+            - name: tmp
+              mountPath: /tmp
+            {{- if .Values.mediaMount.enabled }}
+            - name: media
+              mountPath: {{ .Values.mediaMount.mountPath }}
+              readOnly: {{ .Values.mediaMount.readOnly }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+        {{- if .Values.oauth2Proxy.enabled }}
+        {{- $proxy := .Values.oauth2Proxy }}
+        - name: oauth2-proxy
+          image: "{{ $proxy.image.repository }}:{{ $proxy.image.tag }}"
+          imagePullPolicy: {{ $proxy.image.pullPolicy }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - containerPort: {{ $proxy.port }}
+              name: oauth2-proxy
+          env:
+            - name: OAUTH2_PROXY_PROVIDER
+              value: oidc
+            {{- with $proxy.providerDisplayName }}
+            - name: OAUTH2_PROXY_PROVIDER_DISPLAY_NAME
+              value: {{ . | quote }}
+            {{- end }}
+            - name: OAUTH2_PROXY_OIDC_ISSUER_URL
+              value: {{ required "oauth2Proxy.issuerUrl is required" $proxy.issuerUrl | quote }}
+            - name: OAUTH2_PROXY_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "oauth2Proxy.clientSecret.name is required" $proxy.clientSecret.name }}
+                  key: {{ $proxy.clientSecret.clientIdKey }}
+            - name: OAUTH2_PROXY_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $proxy.clientSecret.name }}
+                  key: {{ $proxy.clientSecret.clientSecretKey }}
+            - name: OAUTH2_PROXY_COOKIE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "oauth2Proxy.cookieSecret.name is required" $proxy.cookieSecret.name }}
+                  key: {{ $proxy.cookieSecret.key }}
+            - name: OAUTH2_PROXY_REDIRECT_URL
+              value: {{ required "oauth2Proxy.redirectUrl is required" $proxy.redirectUrl | quote }}
+            - name: OAUTH2_PROXY_UPSTREAMS
+              value: "http://127.0.0.1:{{ include "navidrome.port" . }}/"
+            - name: OAUTH2_PROXY_HTTP_ADDRESS
+              value: "0.0.0.0:{{ $proxy.port }}"
+            - name: OAUTH2_PROXY_EMAIL_DOMAINS
+              value: "*"
+            {{- with $proxy.whitelistDomains }}
+            - name: OAUTH2_PROXY_WHITELIST_DOMAINS
+              value: {{ . | quote }}
+            {{- end }}
+            - name: OAUTH2_PROXY_PASS_USER_HEADERS
+              value: "true"
+            - name: OAUTH2_PROXY_SKIP_PROVIDER_BUTTON
+              value: "true"
+            - name: OAUTH2_PROXY_COOKIE_SECURE
+              value: "true"
+            - name: OAUTH2_PROXY_CODE_CHALLENGE_METHOD
+              value: S256
+            {{- with $proxy.skipAuthRoutes }}
+            - name: OAUTH2_PROXY_SKIP_AUTH_ROUTES
+              value: {{ join "," . | quote }}
+            {{- end }}
+            {{- with $proxy.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: oauth2-proxy
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: oauth2-proxy
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            {{- toYaml $proxy.resources | nindent 12 }}
+        {{- end }}
+      volumes:
+        - name: config
+          configMap:
+            name: {{ include "navidrome.fullname" . }}
+        - name: data
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ .Values.persistence.existingClaim | default (printf "%s-data" (include "navidrome.fullname" .)) }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        - name: tmp
+          emptyDir: {}
+        {{- if .Values.mediaMount.enabled }}
+        - name: media
+          persistentVolumeClaim:
+            claimName: {{ required "mediaMount.existingClaim is required" .Values.mediaMount.existingClaim }}
+            readOnly: {{ .Values.mediaMount.readOnly }}
+        {{- end }}

@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "navidrome.fullname" . }}
+  labels:
+    {{- include "navidrome.labels" . | nindent 4 }}
+  {{- with .Values.service.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    {{- include "navidrome.selectorLabels" . | nindent 4 }}
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+{{- if .Values.oauth2Proxy.enabled }}
+---
+# The only Service that should be routed publicly: every request passes
+# through oauth2-proxy. The plain Service above bypasses it and is for
+# in-cluster callers (Aurral, DroppedNeedle) that use Subsonic credentials.
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "navidrome.fullname" . }}-proxy
+  labels:
+    {{- include "navidrome.labels" . | nindent 4 }}
+  {{- with .Values.oauth2Proxy.service.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  type: {{ .Values.oauth2Proxy.service.type }}
+  selector:
+    {{- include "navidrome.selectorLabels" . | nindent 4 }}
+  ports:
+    - port: {{ .Values.oauth2Proxy.port }}
+      targetPort: oauth2-proxy
+      protocol: TCP
+      name: oauth2-proxy
+{{- end }}

@@ -1,6 +1,6 @@
-# Servarr Helm Charts
+# Homestacks Helm Charts
 
-Standalone Helm charts for the Servarr media stack, publishable as OCI artifacts to GHCR.
+Standalone Helm charts for the media stack, publishable as OCI artifacts to GHCR.
 
 ## Charts
 
@@ -12,10 +12,12 @@ Standalone Helm charts for the Servarr media stack, publishable as OCI artifacts
 | [readarr](readarr/) | E-book and audiobook manager |
 | [prowlarr](prowlarr/) | Indexer manager |
 | [whisparr](whisparr/) | Adult media manager |
+| [navidrome](navidrome/) | Music server (Subsonic and Jellyfin APIs), optional oauth2-proxy sidecar |
+| [droppedneedle](droppedneedle/) | Music requests and downloads, settings seeded into its `config.json` |
 
 ## Database Modes
 
-Each chart supports four database backends:
+Each Servarr chart supports four database backends:
 
 - **sqlite** (default): Local SQLite in `/config`
 - **postgresExternal**: Connect to an existing PostgreSQL instance
@@ -24,7 +26,7 @@ Each chart supports four database backends:
 
 ## Publishing
 
-Charts are published to `oci://ghcr.io/vidurb/charts` when tags matching `charts-v*` or `v*` are pushed:
+Charts are published to `oci://ghcr.io/gpdl49/charts` when tags matching `charts-v*` or `v*` are pushed:
 
 ```bash
 git tag charts-v0.1.0
@@ -34,7 +36,7 @@ git push origin charts-v0.1.0
 ## Installation
 
 ```bash
-helm install sonarr oci://ghcr.io/vidurb/charts/sonarr
+helm install sonarr oci://ghcr.io/gpdl49/charts/sonarr
 ```
 
 Add the OCI registry if needed:

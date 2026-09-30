@@ -1,0 +1,15 @@
+{{- $secrets := list }}
+{{- range .Values.secretSettings }}
+{{- $secrets = append $secrets (dict "path" .path "mode" (.mode | default "enforce")) }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "droppedneedle.fullname" . }}-seed
+  labels:
+    {{- include "droppedneedle.labels" . | nindent 4 }}
+data:
+  settings.json: |
+    {{- dict "seed" .Values.settings.seed "enforce" .Values.settings.enforce "secrets" $secrets "ensureDirectories" .Values.ensureDirectories | toPrettyJson | nindent 4 }}
+  seed-config.py: |
+    {{- .Files.Get "files/seed-config.py" | nindent 4 }}
