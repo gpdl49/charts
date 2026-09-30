@@ -84,6 +84,9 @@ spec:
             {{- if .Values.mediaMount.enabled }}
             - name: media
               mountPath: {{ .Values.mediaMount.mountPath }}
+              {{- with .Values.mediaMount.subPath }}
+              subPath: {{ . }}
+              {{- end }}
               readOnly: {{ .Values.mediaMount.readOnly }}
             {{- end }}
           resources:

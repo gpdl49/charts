@@ -48,6 +48,8 @@ mediaMount:
   enabled: false
   existingClaim: ""
   mountPath: /music
+  # Directory inside the claim to mount, when the claim is a whole media share.
+  subPath: ""
   readOnly: true
 
 # Optional oauth2-proxy sidecar. Navidrome has no native OIDC, so the proxy
