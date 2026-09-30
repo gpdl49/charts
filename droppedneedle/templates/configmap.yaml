@@ -1,6 +1,6 @@
 {{- $secrets := list }}
 {{- range .Values.secretSettings }}
-{{- $secrets = append $secrets (dict "path" .path "mode" (.mode | default "enforce")) }}
+{{- $secrets = append $secrets (dict "path" .path "mode" (.mode | default "enforce") "encrypt" (ne .encrypt false)) }}
 {{- end }}
 apiVersion: v1
 kind: ConfigMap

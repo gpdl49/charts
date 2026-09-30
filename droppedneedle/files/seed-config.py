@@ -84,7 +84,10 @@ def main() -> int:
         if not value:
             print(f"[seed-config] secret for {secret['path']} is empty; skipping")
             continue
-        if set_path(config, secret["path"], encrypt(value), secret.get("mode") == "seed"):
+        # Some values come from Secrets but are stored in the clear (the OIDC
+        # client_id is read without decrypting).
+        stored = encrypt(value) if secret.get("encrypt", True) else value
+        if set_path(config, secret["path"], stored, secret.get("mode") == "seed"):
             print(f"[seed-config] set secret {secret['path']}")
 
     CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)

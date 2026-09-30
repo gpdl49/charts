@@ -10,7 +10,7 @@ Upstream, DroppedNeedle is configured only through its web UI. Every setting liv
 |-------|-----------|
 | `settings.seed` | Top-level sections written only when absent. Use this for sections the app migrates on first read. For example, `library_settings.library_paths` becomes UUID-keyed `library_roots`. Also use it for anything that should stay editable in the UI. |
 | `settings.enforce` | Deep-merged on every start. Git wins for the keys listed; unlisted keys are kept. |
-| `secretSettings` | `{path, secretName, secretKey, mode}`. The value goes to a dot-separated `path` and is Fernet-encrypted with `DATA_ENC_KEY`, the same way the app stores it. `mode: seed` only fills an empty value. |
+| `secretSettings` | `{path, secretName, secretKey, mode, encrypt}`. The value goes to a dot-separated `path` and is Fernet-encrypted with `DATA_ENC_KEY`, the same way the app stores it. Set `encrypt: false` for values the app keeps in the clear, such as `oidc_settings.client_id`. `mode: seed` only fills an empty value. |
 | `ensureDirectories` | Absolute paths created before start. The app does not create its library roots. |
 
 Section and key names follow `backend/api/v1/schemas/settings.py` and `backend/services/preferences_service.py` in the pinned app version. Re-check them when bumping the major version.

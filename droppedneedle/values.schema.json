@@ -27,7 +27,8 @@
 					"path": { "type": "string" },
 					"secretName": { "type": "string" },
 					"secretKey": { "type": "string" },
-					"mode": { "type": "string", "enum": ["seed", "enforce"] }
+					"mode": { "type": "string", "enum": ["seed", "enforce"] },
+					"encrypt": { "type": "boolean" }
 				}
 			}
 		},

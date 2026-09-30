@@ -44,6 +44,7 @@ settings:
 #    secretName: droppedneedle-oidc
 #    secretKey: client_secret
 #    mode: enforce   # or seed
+#    encrypt: true   # false for values the app stores in the clear (oidc_settings.client_id)
 secretSettings: []
 
 # Stable Fernet key for secrets at rest. Without it the app generates one into
