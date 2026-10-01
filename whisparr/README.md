@@ -14,7 +14,7 @@ Helm chart for [Whisparr](https://whisparr.com) - Adult media manager.
 ## Installation
 
 ```bash
-helm install whisparr oci://ghcr.io/vidurb/charts/whisparr
+helm install whisparr oci://ghcr.io/gpdl49/charts/whisparr
 ```
 
 ## Configuration

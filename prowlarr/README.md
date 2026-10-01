@@ -16,7 +16,7 @@ Note: Prowlarr does not require a media mount (config-only storage).
 ## Installation
 
 ```bash
-helm install prowlarr oci://ghcr.io/vidurb/charts/prowlarr
+helm install prowlarr oci://ghcr.io/gpdl49/charts/prowlarr
 ```
 
 ## Configuration

@@ -18,13 +18,13 @@ The chart supports four database backends:
 ### SQLite (default)
 
 ```bash
-helm install sonarr oci://ghcr.io/vidurb/charts/sonarr
+helm install sonarr oci://ghcr.io/gpdl49/charts/sonarr
 ```
 
 ### External PostgreSQL
 
 ```bash
-helm install sonarr oci://ghcr.io/vidurb/charts/sonarr \
+helm install sonarr oci://ghcr.io/gpdl49/charts/sonarr \
   --set database.mode=postgresExternal \
   --set database.postgresExternal.host=postgres.example.com \
   --set database.postgresExternal.existingSecret=sonarr-db-secret
@@ -42,7 +42,7 @@ kubectl create secret generic sonarr-db-secret \
 ### Existing CNPG Cluster
 
 ```bash
-helm install sonarr oci://ghcr.io/vidurb/charts/sonarr \
+helm install sonarr oci://ghcr.io/gpdl49/charts/sonarr \
   --set database.mode=cnpgExisting \
   --set database.cnpgExisting.host=servarr-pg-pooler.default.svc.cluster.local \
   --set database.cnpgExisting.existingSecret=servarr-pg-app \
@@ -52,7 +52,7 @@ helm install sonarr oci://ghcr.io/vidurb/charts/sonarr \
 ### Bitnami PostgreSQL (bundled)
 
 ```bash
-helm install sonarr oci://ghcr.io/vidurb/charts/sonarr \
+helm install sonarr oci://ghcr.io/gpdl49/charts/sonarr \
   --set database.mode=postgresBitnami \
   --set database.postgresBitnami.enabled=true \
   --set database.postgresBitnami.auth.password=your-password
@@ -69,11 +69,3 @@ Key values (see [values.yaml](values.yaml)):
 | `config.instanceName` | Instance display name | `Sonarr` |
 | `mediaMount.enabled` | Mount media volume | `false` |
 | `ingress.enabled` | Create Ingress | `false` |
-
-## Migration from Existing Manifests
-
-If migrating from the raw manifests in `clusters/centerpoint/media-system/sonarr/`:
-
-1. Set `database.mode=cnpgExisting` and reference your existing `servarr-pg-app` secret
-2. Set `mediaMount.enabled=true` and `mediaMount.existingClaim=media-nfs`
-3. Configure ingress with your host and TLS

@@ -9,7 +9,7 @@ Standalone Helm charts for the media stack, publishable as OCI artifacts to GHCR
 | [sonarr](sonarr/) | PVR for Usenet and BitTorrent |
 | [radarr](radarr/) | Movie collection manager |
 | [lidarr](lidarr/) | Music collection manager |
-| [readarr](readarr/) | E-book and audiobook manager |
+| [readarr](readarr/) | E-book and audiobook manager — **unused**: Readarr runs as a plain StatefulSet in `clusters/centerpoint/media-system/readarr/` |
 | [prowlarr](prowlarr/) | Indexer manager |
 | [whisparr](whisparr/) | Adult media manager |
 | [navidrome](navidrome/) | Music server (Subsonic and Jellyfin APIs), optional oauth2-proxy sidecar |
@@ -35,12 +35,13 @@ git push origin charts-v0.1.0
 
 ## Installation
 
-```bash
-helm install sonarr oci://ghcr.io/gpdl49/charts/sonarr
-```
-
-Add the OCI registry if needed:
+The packages are private, so log in first (a GitHub token with `read:packages`):
 
 ```bash
 helm registry login ghcr.io
+helm install sonarr oci://ghcr.io/gpdl49/charts/sonarr
 ```
+
+In the clusters, Flux pulls them through `OCIRepository`/`HelmRelease` objects with a GHCR pull secret.
+
+`ghcr.io/gpdl49/charts/nzbfast`, also used by the clusters, is not built from this directory.

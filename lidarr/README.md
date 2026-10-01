@@ -14,7 +14,7 @@ Helm chart for [Lidarr](https://lidarr.audio) - Music collection manager.
 ## Installation
 
 ```bash
-helm install lidarr oci://ghcr.io/vidurb/charts/lidarr
+helm install lidarr oci://ghcr.io/gpdl49/charts/lidarr
 ```
 
 ## Configuration

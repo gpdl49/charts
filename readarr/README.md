@@ -1,5 +1,7 @@
 # Readarr Helm Chart
 
+> **Unused.** No HelmRelease consumes this chart; Readarr runs as a plain StatefulSet in `clusters/centerpoint/media-system/readarr/`.
+
 Helm chart for [Readarr](https://readarr.com) - E-book and audiobook manager.
 
 ## Database Modes
@@ -16,7 +18,7 @@ Readarr uses three databases when using PostgreSQL: main, log, and cache.
 ## Installation
 
 ```bash
-helm install readarr oci://ghcr.io/vidurb/charts/readarr
+helm install readarr oci://ghcr.io/gpdl49/charts/readarr
 ```
 
 ## Configuration

@@ -15,10 +15,10 @@ Helm chart for [Radarr](https://radarr.video) - Movie collection manager.
 
 ```bash
 # SQLite (default)
-helm install radarr oci://ghcr.io/vidurb/charts/radarr
+helm install radarr oci://ghcr.io/gpdl49/charts/radarr
 
 # With Bitnami PostgreSQL
-helm install radarr oci://ghcr.io/vidurb/charts/radarr \
+helm install radarr oci://ghcr.io/gpdl49/charts/radarr \
   --set database.mode=postgresBitnami \
   --set database.postgresBitnami.enabled=true \
   --set database.postgresBitnami.auth.password=your-password
