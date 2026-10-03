@@ -63,7 +63,7 @@ config:
   urlBase: ""
   allowedHosts: ""
   trustedNetworks: ""
-  instanceName: Radarr
+  instanceName: Prowlarr
   updateMechanism: Docker
 
 nameOverride: ""
