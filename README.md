@@ -10,7 +10,6 @@ Standalone Helm charts for the media stack, publishable as OCI artifacts to GHCR
 | [radarr](radarr/) | Movie collection manager |
 | [lidarr](lidarr/) | Music collection manager |
 | [prowlarr](prowlarr/) | Indexer manager |
-| [whisparr](whisparr/) | Adult media manager |
 | [navidrome](navidrome/) | Music server (Subsonic and Jellyfin APIs), optional oauth2-proxy sidecar |
 | [droppedneedle](droppedneedle/) | Music requests and downloads, settings seeded into its `config.json` |
 
