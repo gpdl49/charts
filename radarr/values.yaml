@@ -60,7 +60,9 @@ config:
     key: ""
   authenticationMethod: External
   authenticationRequired: Enabled
-  branch: main
+  # Update branch the app reports; its release branch is master (main is
+  # Sonarr's), and anything else raises a health warning.
+  branch: master
   logLevel: info
   sslCertPath: ""
   sslCertPassword: ""
