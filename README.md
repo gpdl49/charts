@@ -25,12 +25,24 @@ Each Servarr chart supports four database backends:
 
 ## Publishing
 
-Charts are published to `oci://ghcr.io/gpdl49/charts` when tags matching `charts-v*` or `v*` are pushed:
+Charts are published to `oci://ghcr.io/gpdl49/charts` when a `charts-v*` tag is
+pushed. Each chart is pushed at its `Chart.yaml` version, and only if that version
+does not exist yet: a published version is never overwritten, because the
+clusters pin exact versions (`ref.tag` in their `OCIRepository`).
+
+To ship a chart change:
+
+1. Bump `version:` in the chart's `Chart.yaml`.
+2. In the same commit, update `ref.tag` in every `OCIRepository` that uses it
+   (`apps/media/servarr-shared/`, `clusters/centerpoint/media-system/`).
+3. Tag and push:
 
 ```bash
-git tag charts-v0.1.0
-git push origin charts-v0.1.0
+git tag charts-v0.1.10
+git push origin charts-v0.1.10
 ```
+
+Flux fails to fetch the new tag until the publish run finishes, then rolls it out.
 
 ## Installation
 
