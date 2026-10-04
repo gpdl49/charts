@@ -30,8 +30,24 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if eq (include "lidarr.waitForPostgres" .) "true" }}
       initContainers:
+        # Up to chart 0.1.x a read-only ConfigMap was bind-mounted over
+        # /config/config.xml, which left an empty placeholder file on the PVC.
+        # The app refuses to start on an empty config.xml, so remove it and let
+        # the app write its own.
+        - name: config-xml-placeholder
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - '[ -s /config/config.xml ] || rm -f /config/config.xml'
+          resources:
+            {{- toYaml .Values.initContainer.resources | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /config
+      {{- if eq (include "lidarr.waitForPostgres" .) "true" }}
         - name: wait-for-postgres
           image: postgres:16-alpine
           imagePullPolicy: IfNotPresent
@@ -100,6 +116,59 @@ spec:
           env:
             - name: TZ
               value: {{ .Values.env.TZ | quote }}
+            # config.xml is app-owned and writable; these keys are pinned from Git
+            # instead. The app reads every one of them from env ahead of the file,
+            # so upstream-added keys and UI settings persist while auth, API key,
+            # port and URL base cannot drift.
+            - name: LIDARR__AUTH__METHOD
+              value: {{ .Values.config.authenticationMethod | quote }}
+            - name: LIDARR__AUTH__REQUIRED
+              value: {{ .Values.config.authenticationRequired | quote }}
+            - name: LIDARR__AUTH__APIKEY
+              {{- if .Values.config.apiKeySecret.name }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.config.apiKeySecret.name }}
+                  key: {{ .Values.config.apiKeySecret.key }}
+              {{- else }}
+              value: {{ required "config.apiKey or config.apiKeySecret is required: without it the app generates a new key" .Values.config.apiKey | quote }}
+              {{- end }}
+            - name: LIDARR__SERVER__BINDADDRESS
+              value: {{ .Values.config.bindAddress | quote }}
+            - name: LIDARR__SERVER__PORT
+              value: {{ .Values.config.port | quote }}
+            - name: LIDARR__SERVER__URLBASE
+              value: {{ .Values.config.urlBase | quote }}
+            - name: LIDARR__SERVER__ENABLESSL
+              value: {{ .Values.config.enableSsl | quote }}
+            - name: LIDARR__SERVER__SSLPORT
+              value: {{ .Values.config.sslPort | quote }}
+            {{- with .Values.config.sslCertPath }}
+            - name: LIDARR__SERVER__SSLCERTPATH
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.config.sslCertPassword }}
+            - name: LIDARR__SERVER__SSLCERTPASSWORD
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.config.allowedHosts }}
+            - name: LIDARR__SERVER__ALLOWEDHOSTS
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.config.trustedNetworks }}
+            - name: LIDARR__SERVER__TRUSTEDNETWORKS
+              value: {{ . | quote }}
+            {{- end }}
+            - name: LIDARR__APP__INSTANCENAME
+              value: {{ .Values.config.instanceName | quote }}
+            - name: LIDARR__APP__LAUNCHBROWSER
+              value: {{ .Values.config.launchBrowser | quote }}
+            - name: LIDARR__UPDATE__MECHANISM
+              value: {{ .Values.config.updateMechanism | quote }}
+            - name: LIDARR__UPDATE__BRANCH
+              value: {{ .Values.config.branch | quote }}
+            - name: LIDARR__LOG__LEVEL
+              value: {{ .Values.config.logLevel | quote }}
             {{- if eq (include "lidarr.usePostgres" .) "true" }}
             {{- if eq .Values.database.mode "postgresExternal" }}
             - name: LIDARR__POSTGRES__HOST
@@ -207,10 +276,6 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /config
-            - name: config-defaults
-              mountPath: /config/config.xml
-              subPath: config.xml
-              readOnly: true
             {{- if .Values.mediaMount.enabled }}
             - name: media
               mountPath: {{ .Values.mediaMount.mountPath }}
@@ -225,9 +290,6 @@ spec:
           {{- else }}
           emptyDir: {}
           {{- end }}
-        - name: config-defaults
-          configMap:
-            name: {{ include "lidarr.fullname" . }}-defaults
         {{- if .Values.mediaMount.enabled }}
         - name: media
           persistentVolumeClaim:

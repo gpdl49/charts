@@ -30,8 +30,24 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if eq (include "radarr.waitForPostgres" .) "true" }}
       initContainers:
+        # Up to chart 0.1.x a read-only ConfigMap was bind-mounted over
+        # /config/config.xml, which left an empty placeholder file on the PVC.
+        # The app refuses to start on an empty config.xml, so remove it and let
+        # the app write its own.
+        - name: config-xml-placeholder
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - sh
+            - -c
+            - '[ -s /config/config.xml ] || rm -f /config/config.xml'
+          resources:
+            {{- toYaml .Values.initContainer.resources | nindent 12 }}
+          volumeMounts:
+            - name: config
+              mountPath: /config
+      {{- if eq (include "radarr.waitForPostgres" .) "true" }}
         - name: wait-for-postgres
           image: postgres:16-alpine
           imagePullPolicy: IfNotPresent
@@ -100,6 +116,59 @@ spec:
           env:
             - name: TZ
               value: {{ .Values.env.TZ | quote }}
+            # config.xml is app-owned and writable; these keys are pinned from Git
+            # instead. The app reads every one of them from env ahead of the file,
+            # so upstream-added keys and UI settings persist while auth, API key,
+            # port and URL base cannot drift.
+            - name: RADARR__AUTH__METHOD
+              value: {{ .Values.config.authenticationMethod | quote }}
+            - name: RADARR__AUTH__REQUIRED
+              value: {{ .Values.config.authenticationRequired | quote }}
+            - name: RADARR__AUTH__APIKEY
+              {{- if .Values.config.apiKeySecret.name }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.config.apiKeySecret.name }}
+                  key: {{ .Values.config.apiKeySecret.key }}
+              {{- else }}
+              value: {{ required "config.apiKey or config.apiKeySecret is required: without it the app generates a new key" .Values.config.apiKey | quote }}
+              {{- end }}
+            - name: RADARR__SERVER__BINDADDRESS
+              value: {{ .Values.config.bindAddress | quote }}
+            - name: RADARR__SERVER__PORT
+              value: {{ .Values.config.port | quote }}
+            - name: RADARR__SERVER__URLBASE
+              value: {{ .Values.config.urlBase | quote }}
+            - name: RADARR__SERVER__ENABLESSL
+              value: {{ .Values.config.enableSsl | quote }}
+            - name: RADARR__SERVER__SSLPORT
+              value: {{ .Values.config.sslPort | quote }}
+            {{- with .Values.config.sslCertPath }}
+            - name: RADARR__SERVER__SSLCERTPATH
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.config.sslCertPassword }}
+            - name: RADARR__SERVER__SSLCERTPASSWORD
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.config.allowedHosts }}
+            - name: RADARR__SERVER__ALLOWEDHOSTS
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.config.trustedNetworks }}
+            - name: RADARR__SERVER__TRUSTEDNETWORKS
+              value: {{ . | quote }}
+            {{- end }}
+            - name: RADARR__APP__INSTANCENAME
+              value: {{ .Values.config.instanceName | quote }}
+            - name: RADARR__APP__LAUNCHBROWSER
+              value: {{ .Values.config.launchBrowser | quote }}
+            - name: RADARR__UPDATE__MECHANISM
+              value: {{ .Values.config.updateMechanism | quote }}
+            - name: RADARR__UPDATE__BRANCH
+              value: {{ .Values.config.branch | quote }}
+            - name: RADARR__LOG__LEVEL
+              value: {{ .Values.config.logLevel | quote }}
             {{- if eq (include "radarr.usePostgres" .) "true" }}
             {{- if eq .Values.database.mode "postgresExternal" }}
             - name: RADARR__POSTGRES__HOST
@@ -207,10 +276,6 @@ spec:
           volumeMounts:
             - name: config
               mountPath: /config
-            - name: config-defaults
-              mountPath: /config/config.xml
-              subPath: config.xml
-              readOnly: true
             {{- if .Values.mediaMount.enabled }}
             - name: media
               mountPath: {{ .Values.mediaMount.mountPath }}
@@ -225,9 +290,6 @@ spec:
           {{- else }}
           emptyDir: {}
           {{- end }}
-        - name: config-defaults
-          configMap:
-            name: {{ include "radarr.fullname" . }}-defaults
         {{- if .Values.mediaMount.enabled }}
         - name: media
           persistentVolumeClaim:

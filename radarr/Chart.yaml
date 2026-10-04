@@ -2,7 +2,7 @@ apiVersion: v2
 name: radarr
 description: Helm chart for Radarr - Movie collection manager
 type: application
-version: 0.1.7
+version: 0.2.0
 appVersion: "0.1.3"
 keywords:
   - radarr

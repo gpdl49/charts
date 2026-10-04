@@ -60,6 +60,11 @@ helm install sonarr oci://ghcr.io/gpdl49/charts/sonarr \
 
 ## Configuration
 
+`config.xml` is owned by the app and stays writable. The `config.*` values below
+are passed as `SONARR__SECTION__KEY` env vars, which the app reads ahead of the file,
+so they are enforced on every start. `config.apiKey` (or `config.apiKeySecret`)
+is required: without it the app would generate a new key.
+
 Key values (see [values.yaml](values.yaml)):
 
 | Parameter | Description | Default |

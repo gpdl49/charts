@@ -2,7 +2,7 @@ apiVersion: v2
 name: sonarr
 description: Helm chart for Sonarr - PVR for Usenet and BitTorrent users
 type: application
-version: 0.1.7
+version: 0.2.0
 appVersion: "0.1.3"
 keywords:
   - sonarr

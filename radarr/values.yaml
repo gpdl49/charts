@@ -52,8 +52,12 @@ config:
   port: 7878
   sslPort: 9898
   enableSsl: false
-  launchBrowser: true
+  launchBrowser: false
   apiKey: ""
+  # Alternatively read the API key from a Secret (takes precedence over apiKey).
+  apiKeySecret:
+    name: ""
+    key: ""
   authenticationMethod: External
   authenticationRequired: Enabled
   branch: main
