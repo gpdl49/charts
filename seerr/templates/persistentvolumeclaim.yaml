@@ -5,10 +5,14 @@ metadata:
   name: {{ include "seerr.configPersistenceName" . }}
   labels:
     {{- include "seerr.labels" . | nindent 4 }}
-  {{- with .Values.config.persistence.annotations }}
   annotations:
+    # Never let an uninstall delete the config volume: Flux reinstalls (not
+    # upgrades) a release whose chart name changes, and on 2026-10-05 that
+    # deleted this claim and started Seerr on an empty volume.
+    helm.sh/resource-policy: keep
+    {{- with .Values.config.persistence.annotations }}
     {{- toYaml . | nindent 4 }}
-  {{- end }}
+    {{- end }}
 spec:
   {{- with .Values.config.persistence.accessModes }}
   accessModes:
