@@ -1,0 +1,20 @@
+apiVersion: v2
+kubeVersion: ">=1.23.0-0"
+name: seerr
+description: Helm chart for Seerr - media requests for Plex, Jellyfin and Emby, settings merged into its settings.json
+type: application
+version: 0.1.0
+# The image Centerpoint runs: OIDC login is only in this preview build
+# (seerr-team/seerr#2715). Move to a release tag once one ships OIDC.
+appVersion: "preview-new-oidc"
+keywords:
+  - seerr
+  - overseerr
+  - jellyseerr
+  - requests
+  - media
+home: https://github.com/seerr-team/seerr
+sources:
+  - https://github.com/seerr-team/seerr
+maintainers:
+  - name: homestacks

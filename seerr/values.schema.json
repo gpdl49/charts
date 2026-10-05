@@ -1,0 +1,54 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"type": "object",
+	"properties": {
+		"image": {
+			"type": "object",
+			"properties": {
+				"registry": { "type": "string" },
+				"repository": { "type": "string" },
+				"tag": { "type": "string" },
+				"digest": { "type": "string" },
+				"pullPolicy": { "type": "string" }
+			}
+		},
+		"annotations": { "type": "object" },
+		"settings": {
+			"type": "object",
+			"properties": {
+				"management": { "type": "string", "enum": ["ui", "helm"] },
+				"data": { "type": "object" },
+				"secretRefs": {
+					"type": "array",
+					"items": {
+						"type": "object",
+						"required": ["path", "secret", "key"],
+						"additionalProperties": false,
+						"properties": {
+							"path": { "type": "string", "minLength": 1 },
+							"secret": { "type": "string", "minLength": 1 },
+							"key": { "type": "string", "minLength": 1 }
+						}
+					}
+				},
+				"reloadOnSecretChange": { "type": "boolean" },
+				"applyResources": { "type": "object" }
+			}
+		},
+		"config": {
+			"type": "object",
+			"properties": {
+				"persistence": {
+					"type": "object",
+					"properties": {
+						"size": { "type": "string" },
+						"storageClass": { "type": "string" },
+						"existingClaim": { "type": "string" },
+						"name": { "type": "string" },
+						"subPath": { "type": "string" }
+					}
+				}
+			}
+		}
+	}
+}

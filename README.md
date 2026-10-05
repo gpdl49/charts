@@ -12,6 +12,7 @@ Standalone Helm charts for the media stack, publishable as OCI artifacts to GHCR
 | [prowlarr](prowlarr/) | Indexer manager |
 | [navidrome](navidrome/) | Music server (Subsonic and Jellyfin APIs), optional oauth2-proxy sidecar |
 | [droppedneedle](droppedneedle/) | Music requests and downloads, settings seeded into its `config.json` |
+| [seerr](seerr/) | Media requests (Plex), settings and secrets merged into its `settings.json` |
 
 ## Database Modes
 

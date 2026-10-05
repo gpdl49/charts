@@ -1,0 +1,143 @@
+nameOverride: ""
+fullnameOverride: ""
+
+image:
+  registry: ghcr.io
+  repository: seerr-team/seerr
+  pullPolicy: IfNotPresent
+  # -- Defaults to the chart appVersion.
+  tag: ""
+  # -- Image digest, with or without the sha256: prefix.
+  digest: ""
+
+imagePullSecrets: []
+
+probes:
+  livenessProbe:
+    initialDelaySeconds: 20
+    periodSeconds: 15
+    timeoutSeconds: 3
+  readinessProbe:
+    initialDelaySeconds: 60
+    periodSeconds: 15
+    timeoutSeconds: 3
+  # -- Full probe spec, e.g. {tcpSocket: {port: http}}.
+  startupProbe: null
+
+extraEnv: []
+extraEnvFrom: []
+
+serviceAccount:
+  create: true
+  automount: true
+  annotations: {}
+  # -- Defaults to the fullname when create is true.
+  name: ""
+
+# -- Annotations on the StatefulSet itself (not the pod template).
+annotations: {}
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  privileged: false
+  runAsUser: 1000
+  runAsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+service:
+  type: ClusterIP
+  port: 80
+  annotations: {}
+
+# Seerr keeps its configuration in /app/config/settings.json and rewrites it
+# from the UI.
+settings:
+  # -- `ui`: the app owns settings.json. `helm`: an `apply-settings` init
+  # container deep-merges `data` and `secretRefs` into settings.json on every
+  # pod start (onto files/settings-defaults.json on a brand new volume). Only
+  # keys declared here are overwritten; everything else on the volume is kept.
+  # Arrays replace the live array, except `oidc.providers`, which is merged
+  # element by element on `slug`.
+  management: ui
+  # -- Partial settings.json (AllSettings shape). Not for secret values: it is
+  # rendered into a ConfigMap. Use secretRefs for those.
+  data: {}
+  # -- Secret values merged into settings.json. Each entry becomes a
+  # non-optional secretKeyRef env var on the init container, so a missing
+  # Secret or key keeps the pod from starting instead of writing an empty
+  # value. `path` is dot-separated from the settings root; `name[key=value]`
+  # selects the array element whose `key` equals `value` (created if absent)
+  # and `name[0]` selects by index.
+  #  - path: oidc.providers[slug=zitadel].clientId
+  #    secret: seerr-oidc
+  #    key: client_id
+  secretRefs: []
+  # -- Annotate the StatefulSet with secret.reloader.stakater.com/reload for
+  # every Secret in secretRefs, so Reloader rolls the pod when one rotates.
+  reloadOnSecretChange: true
+  applyResources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+config:
+  persistence:
+    size: 5Gi
+    annotations: {}
+    accessModes:
+      - ReadWriteOnce
+    # -- PVC name. Defaults to <fullname>-config.
+    name: ""
+    volumeName: ""
+    # -- Use an existing PVC instead of creating one.
+    existingClaim: ""
+    subPath: ""
+    # -- "-" disables dynamic provisioning; empty uses the default class.
+    storageClass: ""
+
+resources: {}
+
+volumes: []
+volumeMounts: []
+
+# -- Init container that chowns the config volume (needed on some storage backends).
+volumePermissions:
+  enabled: false
+  image:
+    registry: docker.io
+    repository: library/busybox
+    tag: latest
+    pullPolicy: IfNotPresent
+    digest: ""
+  command:
+    - /bin/sh
+    - -c
+    - chown -R 1000:1000 /app/config
+  resources:
+    requests:
+      cpu: 50m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi
+
+extraInitContainers: []
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

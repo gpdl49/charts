@@ -1,0 +1,186 @@
+{{- $helmSettings := eq (include "seerr.settings.helmEnabled" .) "true" }}
+{{- $annotations := deepCopy (.Values.annotations | default dict) }}
+{{- if and $helmSettings .Values.settings.reloadOnSecretChange .Values.settings.secretRefs }}
+{{- $_ := set $annotations "secret.reloader.stakater.com/reload" (include "seerr.settings.secretNames" .) }}
+{{- end }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "seerr.fullname" . }}
+  labels:
+    {{- include "seerr.labels" . | nindent 4 }}
+  {{- with $annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  serviceName: {{ include "seerr.fullname" . }}
+  selector:
+    matchLabels:
+      {{- include "seerr.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        {{- if $helmSettings }}
+        # settings.json is only merged at pod start: roll the pod when the
+        # declared settings change.
+        checksum/settings: {{ include (print $.Template.BasePath "/settings-configmap.yaml") . | sha256sum }}
+        {{- end }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      labels:
+        {{- include "seerr.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "seerr.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- if or .Values.volumePermissions.enabled $helmSettings .Values.extraInitContainers }}
+      initContainers:
+        {{- if .Values.volumePermissions.enabled }}
+        - name: volume-permissions
+          image: {{ include "seerr.volumePermissions.image" . | quote }}
+          imagePullPolicy: {{ .Values.volumePermissions.image.pullPolicy }}
+          command:
+            {{- toYaml .Values.volumePermissions.command | nindent 12 }}
+          resources:
+            {{- toYaml .Values.volumePermissions.resources | nindent 12 }}
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
+            runAsNonRoot: false
+            allowPrivilegeEscalation: false
+            capabilities:
+              add:
+                - CHOWN
+              drop:
+                - ALL
+          volumeMounts:
+            - name: config
+              mountPath: /app/config
+              {{- with .Values.config.persistence.subPath }}
+              subPath: {{ . }}
+              {{- end }}
+        {{- end }}
+        {{- if $helmSettings }}
+        # Merges settings.data and secretRefs into settings.json. Uses the app
+        # image for its Node runtime.
+        - name: apply-settings
+          image: {{ include "seerr.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
+            - node
+            - /settings/merge-settings.js
+            - /app/config/settings.json
+            - /settings/settings-defaults.json
+            - /settings/overrides.json
+            - /settings/secrets.json
+          {{- with .Values.settings.secretRefs }}
+          env:
+            {{- range $index, $ref := . }}
+            - name: SEERR_SECRET_{{ $index }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "settings.secretRefs[].secret is required" $ref.secret }}
+                  key: {{ required "settings.secretRefs[].key is required" $ref.key }}
+            {{- end }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.settings.applyResources | nindent 12 }}
+          securityContext:
+            runAsUser: {{ .Values.securityContext.runAsUser }}
+            runAsGroup: {{ .Values.securityContext.runAsGroup }}
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: settings
+              mountPath: /settings
+              readOnly: true
+            - name: config
+              mountPath: /app/config
+              {{- with .Values.config.persistence.subPath }}
+              subPath: {{ . }}
+              {{- end }}
+        {{- end }}
+        {{- with .Values.extraInitContainers }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- end }}
+      containers:
+        - name: {{ include "seerr.name" . }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: {{ include "seerr.image" . | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 5055
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /api/v1/settings/public
+              port: http
+            {{- toYaml .Values.probes.livenessProbe | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /api/v1/settings/public
+              port: http
+            {{- toYaml .Values.probes.readinessProbe | nindent 12 }}
+          {{- with .Values.probes.startupProbe }}
+          startupProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          {{- with .Values.extraEnv }}
+          env:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.extraEnvFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: config
+              mountPath: /app/config
+              {{- with .Values.config.persistence.subPath }}
+              subPath: {{ . }}
+              {{- end }}
+            {{- with .Values.volumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: {{ .Values.config.persistence.existingClaim | default (include "seerr.configPersistenceName" .) }}
+        {{- if $helmSettings }}
+        - name: settings
+          configMap:
+            name: {{ include "seerr.fullname" . }}-settings
+        {{- end }}
+        {{- with .Values.volumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

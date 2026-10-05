@@ -1,0 +1,23 @@
+{{- if eq (include "seerr.settings.helmEnabled" .) "true" }}
+{{- $secrets := list }}
+{{- range $index, $ref := .Values.settings.secretRefs }}
+{{- $secrets = append $secrets (dict "path" (required "settings.secretRefs[].path is required" $ref.path) "env" (printf "SEERR_SECRET_%d" $index)) }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "seerr.fullname" . }}-settings
+  labels:
+    {{- include "seerr.labels" . | nindent 4 }}
+data:
+  # Merged into settings.json by the apply-settings init container. Secret
+  # values arrive as the env vars named in secrets.json, never in here.
+  overrides.json: |
+    {{- .Values.settings.data | default dict | toPrettyJson | nindent 4 }}
+  secrets.json: |
+    {{- $secrets | toPrettyJson | nindent 4 }}
+  settings-defaults.json: |
+    {{- .Files.Get "files/settings-defaults.json" | nindent 4 }}
+  merge-settings.js: |
+    {{- .Files.Get "files/merge-settings.js" | nindent 4 }}
+{{- end }}
