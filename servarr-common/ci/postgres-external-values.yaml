@@ -1,0 +1,8 @@
+config:
+  apiKey: ci-placeholder
+database:
+  mode: postgresExternal
+  postgresExternal:
+    host: pg.example.com
+    username: app
+    password: secret

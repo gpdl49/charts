@@ -1,6 +1,9 @@
 dependencies:
+- name: servarr-common
+  repository: file://../servarr-common
+  version: 0.1.0
 - name: postgresql
   repository: https://charts.bitnami.com/bitnami
   version: 18.5.5
-digest: sha256:777be88090804a4ce05a6dc89301887849e0b9b6fbe7ace586cda9d34f369ac4
-generated: "2026-03-07T22:08:05.276808+05:30"
+digest: sha256:fc6d4064e743a35d3f53cdb6f39b014b7b4db4c3de78ed523fa97e7a98d1df3e
+generated: "2026-11-10T19:55:23.603085+05:30"

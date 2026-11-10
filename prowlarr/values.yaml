@@ -89,6 +89,13 @@ resources:
     cpu: 2000m
     memory: 768Mi
 
+# Init container that waits for Postgres (every database mode except sqlite).
+waitForPostgres:
+  image:
+    repository: docker.io/library/postgres
+    tag: "16.15-alpine@sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139"
+    pullPolicy: IfNotPresent
+
 initContainer:
   resources:
     requests:

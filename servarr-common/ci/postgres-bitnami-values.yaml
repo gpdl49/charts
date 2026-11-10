@@ -1,0 +1,8 @@
+config:
+  apiKey: ci-placeholder
+database:
+  mode: postgresBitnami
+  postgresBitnami:
+    enabled: true
+    auth:
+      password: test

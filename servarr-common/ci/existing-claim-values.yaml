@@ -1,0 +1,4 @@
+config:
+  apiKey: ci-placeholder
+persistence:
+  existingClaim: arr-config

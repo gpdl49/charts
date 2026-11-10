@@ -1,0 +1,10 @@
+apiVersion: v2
+name: servarr-common
+description: Shared templates for the Servarr app charts (sonarr, radarr, lidarr, prowlarr)
+type: library
+version: 0.1.0
+keywords:
+  - servarr
+home: https://github.com/gpdl49/homestacks/tree/main/charts/servarr-common
+maintainers:
+  - name: homestacks

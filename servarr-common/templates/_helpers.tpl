@@ -1,14 +1,14 @@
 {{/*
 Expand the name of the chart.
 */}}
-{{- define "sonarr.name" -}}
+{{- define "servarr-common.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Create a default fully qualified app name.
 */}}
-{{- define "sonarr.fullname" -}}
+{{- define "servarr-common.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -22,11 +22,20 @@ Create a default fully qualified app name.
 {{- end }}
 
 {{/*
+Prefix of the environment variables the app reads its config from
+(SONARR__AUTH__APIKEY, ...). The app chart's name, not nameOverride: renaming
+the release must not change which variables the app reads.
+*/}}
+{{- define "servarr-common.envPrefix" -}}
+{{- .Chart.Name | upper }}
+{{- end }}
+
+{{/*
 Common labels
 */}}
-{{- define "sonarr.labels" -}}
-helm.sh/chart: {{ include "sonarr.name" . }}
-app.kubernetes.io/name: {{ include "sonarr.name" . }}
+{{- define "servarr-common.labels" -}}
+helm.sh/chart: {{ include "servarr-common.name" . }}
+app.kubernetes.io/name: {{ include "servarr-common.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end }}
@@ -34,26 +43,15 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{/*
 Selector labels
 */}}
-{{- define "sonarr.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "sonarr.name" . }}
+{{- define "servarr-common.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "servarr-common.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
-{{- end }}
-
-{{/*
-Create the name of the service account to use
-*/}}
-{{- define "sonarr.serviceAccountName" -}}
-{{- if .Values.serviceAccount.create }}
-{{- default (include "sonarr.fullname" .) .Values.serviceAccount.name }}
-{{- else }}
-{{- default "default" .Values.serviceAccount.name }}
-{{- end }}
 {{- end }}
 
 {{/*
 Whether to use Postgres (any mode except sqlite)
 */}}
-{{- define "sonarr.usePostgres" -}}
+{{- define "servarr-common.usePostgres" -}}
 {{- if ne (default "sqlite" .Values.database.mode) "sqlite" -}}
 true
 {{- end -}}
@@ -62,8 +60,8 @@ true
 {{/*
 Whether to run wait-for-postgres init container
 */}}
-{{- define "sonarr.waitForPostgres" -}}
-{{- if eq (include "sonarr.usePostgres" .) "true" -}}
+{{- define "servarr-common.waitForPostgres" -}}
+{{- if eq (include "servarr-common.usePostgres" .) "true" -}}
   {{- if eq .Values.database.mode "postgresExternal" -}}
     {{- if .Values.database.postgresExternal.waitForPostgres -}}
 true

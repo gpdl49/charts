@@ -1,0 +1,3 @@
+# Default mode (SQLite in /config).
+config:
+  apiKey: ci-placeholder

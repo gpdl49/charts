@@ -1,0 +1,5 @@
+config:
+  apiKey: ci-placeholder
+extraEnvFrom:
+  - secretRef:
+      name: extra

@@ -29,3 +29,6 @@ is required: without it the app would generate a new key.
 | `config.apiKeySecret.name` / `.key` | `""` (Secret holding the API key; overrides `config.apiKey`) |
 | `config.port` | `8686` |
 | `config.instanceName` | `Lidarr` |
+| `waitForPostgres.image` | `postgres:16.15-alpine@sha256:…` (init container that waits for Postgres) |
+
+Templates come from the [servarr-common](../servarr-common/) library chart.

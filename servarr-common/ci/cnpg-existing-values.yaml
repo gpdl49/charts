@@ -1,0 +1,6 @@
+config:
+  apiKey: ci-placeholder
+database:
+  mode: cnpgExisting
+  cnpgExisting:
+    createDatabases: true
