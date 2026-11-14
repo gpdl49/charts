@@ -54,11 +54,13 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 
 {{/*
 Image reference: registry/repository:tag[@sha256:digest].
+The tag may already carry a digest (Renovate pins chart defaults as
+`tag: latest@sha256:…`); a separate `digest` value replaces it.
 */}}
 {{- define "seerr.imageRef" -}}
 {{- $digest := trimPrefix "sha256:" (.digest | default "") -}}
 {{- if $digest -}}
-{{- printf "%s/%s:%s@sha256:%s" .registry .repository .tag $digest -}}
+{{- printf "%s/%s:%s@sha256:%s" .registry .repository (regexReplaceAll "@sha256:.*$" .tag "") $digest -}}
 {{- else -}}
 {{- printf "%s/%s:%s" .registry .repository .tag -}}
 {{- end -}}
