@@ -72,7 +72,7 @@ Key values (see [values.yaml](values.yaml)):
 | `config.port` | Application port | `8989` |
 | `config.apiKey` | API key (auto-generated if empty) | `""` |
 | `config.instanceName` | Instance display name | `Sonarr` |
-| `waitForPostgres.image` | Init container that waits for Postgres (non-sqlite modes) | `postgres:16.15-alpine@sha256:…` |
+| `waitForPostgres.image` | Init container that waits for Postgres (non-sqlite modes) | `postgres:18.7-alpine@sha256:…` |
 | `mediaMount.enabled` | Mount media volume | `false` |
 | `ingress.enabled` | Create Ingress | `false` |
 
