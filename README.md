@@ -43,6 +43,8 @@ every `charts/*/Chart.yaml` (no chart list to keep in sync):
 - `version-check <ref>`: fails when a chart changed since `<ref>` (docs and
   `ci/` aside) without a `version:` bump.
 - `publish`: pushes each chart version the registry does not have yet.
+- `check-and-publish`: validates charts and publishes using the same built
+  dependencies. Dependency downloads are retried up to four times with backoff.
 
 Pull requests run `check` and `version-check` (`helm-charts-pr.yaml`). Run them
 locally with `scripts/ci/helm-charts.sh check` and
