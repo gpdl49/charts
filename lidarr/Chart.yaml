@@ -11,6 +11,7 @@ keywords:
 home: https://lidarr.audio
 sources:
   - https://github.com/Lidarr/Lidarr
+  - https://github.com/gpdl49/charts
 maintainers:
   - name: homestacks
 dependencies:

@@ -13,7 +13,7 @@ An app chart is `Chart.yaml`, `values.yaml`, `values.schema.json` and one
 single-line template per resource:
 
 ```yaml
-# charts/<app>/templates/statefulset.yaml
+# <app>/templates/statefulset.yaml
 {{- include "servarr-common.statefulset" . }}
 ```
 

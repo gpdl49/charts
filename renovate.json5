@@ -1,0 +1,45 @@
+// Renovate config for this repository. It only takes effect once a Renovate
+// instance (app or self-hosted) is set up to run on gpdl49/charts.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:recommended",
+    ":semanticCommits",
+    "docker:pinDigests",
+    "helpers:pinGitHubActionDigests",
+  ],
+  enabledManagers: ["github-actions", "helm-values", "helmv3"],
+  timezone: "Asia/Kolkata",
+  schedule: ["before 8am"],
+  minimumReleaseAge: "3 days",
+  internalChecksFilter: "strict",
+  minimumReleaseAgeBehaviour: "timestamp-optional",
+  // Images must live in values.yaml under a key ending in `image`, with
+  // `repository` and `tag`, to be bumped; templates are not scanned.
+  ignorePaths: ["*/templates/**"],
+  "helm-values": {
+    managerFilePatterns: ["/^[^/]+/values\\.ya?ml$/"],
+  },
+  packageRules: [
+    {
+      // helm-values has no bumpVersion support, and publishing only pushes a
+      // chart whose version changed.
+      description: "Chart default images: bump Chart.yaml by hand",
+      matchManagers: ["helm-values"],
+      prBodyNotes: ["Bump `version` in the chart's `Chart.yaml` on this PR (README.md, Publishing)."],
+    },
+    {
+      // The postgresBitnami subchart. helmv3 updates Chart.lock and can bump
+      // the chart's own version (unlike helm-values).
+      description: "Chart dependency bumps also bump the chart version",
+      matchManagers: ["helmv3"],
+      bumpVersion: "patch",
+    },
+    {
+      description: "Digest refreshes in one weekly PR",
+      matchUpdateTypes: ["digest", "pinDigest"],
+      groupName: "image and action digests",
+      schedule: ["before 8am on saturday"],
+    },
+  ],
+}

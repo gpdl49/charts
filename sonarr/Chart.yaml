@@ -11,6 +11,7 @@ keywords:
 home: https://sonarr.tv
 sources:
   - https://github.com/Sonarr/Sonarr
+  - https://github.com/gpdl49/charts
 maintainers:
   - name: homestacks
 dependencies:

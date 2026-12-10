@@ -1,0 +1,42 @@
+name: Lint Helm charts (PR)
+
+on:
+  pull_request:
+    paths-ignore:
+      - '**/*.md'
+      - 'LICENSE'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: helm-charts-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # version-check diffs against the merge base with the target branch.
+          fetch-depth: 0
+
+      - name: Set up Helm
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: 'v4.3.2'
+
+      # Every chart (from */Chart.yaml), rendered once per <chart>/ci/*-values.yaml file.
+      - name: Lint and render charts
+        run: scripts/helm-charts.sh check
+
+      # Published versions are immutable and publishing skips them, so a chart
+      # change without a version bump would never ship. Renovate's
+      # */values.yaml PRs cannot bump Chart.yaml: bump it on the branch.
+      - name: Check chart versions were bumped
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: scripts/helm-charts.sh version-check "origin/$BASE_REF"

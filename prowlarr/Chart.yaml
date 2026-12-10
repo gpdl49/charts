@@ -11,6 +11,7 @@ keywords:
 home: https://prowlarr.com
 sources:
   - https://github.com/Prowlarr/Prowlarr
+  - https://github.com/gpdl49/charts
 maintainers:
   - name: homestacks
 dependencies:

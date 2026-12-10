@@ -1,2 +1,2 @@
-# CI render fixtures (scripts/ci/helm-charts.sh), not part of the chart.
+# CI render fixtures (scripts/helm-charts.sh), not part of the chart.
 ci/

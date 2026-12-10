@@ -12,5 +12,6 @@ keywords:
 home: https://www.navidrome.org
 sources:
   - https://github.com/navidrome/navidrome
+  - https://github.com/gpdl49/charts
 maintainers:
   - name: homestacks

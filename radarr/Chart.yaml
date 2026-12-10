@@ -11,6 +11,7 @@ keywords:
 home: https://radarr.video
 sources:
   - https://github.com/Radarr/Radarr
+  - https://github.com/gpdl49/charts
 maintainers:
   - name: homestacks
 dependencies:

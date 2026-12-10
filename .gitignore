@@ -1,0 +1,2 @@
+# Helm chart dependencies (fetched by helm dependency build)
+*/charts/

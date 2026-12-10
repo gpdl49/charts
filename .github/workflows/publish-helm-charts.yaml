@@ -1,0 +1,55 @@
+name: Publish Helm charts
+
+# Publishes every chart whose Chart.yaml version is not in the registry yet.
+# Published versions are never overwritten (see README.md).
+#
+# GITHUB_TOKEN can only push to a GHCR package this repository has write
+# access to ("Manage Actions access" in each package's settings).
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - '**/*.md'
+      - 'renovate.json5'
+      - 'LICENSE'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish-helm-charts
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Helm
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: 'v4.3.2'
+
+      # Advisory: a chart changed in this push without a version bump is not
+      # republished (its version already exists), so flag it.
+      - name: Warn about charts changed without a version bump
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: scripts/helm-charts.sh version-check "$BEFORE"
+
+      - name: Validate and publish chart versions
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: scripts/helm-charts.sh check-and-publish

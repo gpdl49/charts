@@ -5,6 +5,6 @@ type: library
 version: 0.1.0
 keywords:
   - servarr
-home: https://github.com/gpdl49/homestacks/tree/main/charts/servarr-common
+home: https://github.com/gpdl49/charts/tree/main/servarr-common
 maintainers:
   - name: homestacks
