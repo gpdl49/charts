@@ -24,7 +24,7 @@ The four Servarr charts are thin: `Chart.yaml`, `values.yaml`,
 `values.schema.json` and one single-line template per resource. The templates
 live in the [servarr-common](servarr-common/) library chart, which each app
 chart vendors through a `file://../servarr-common` dependency (it is not
-published on its own). A Servarr chart for another app (Readarr, Whisparr, ...)
+published on its own). A Servarr chart for another app (Readarr, ...)
 is a copy of `sonarr/` with its name, port and image changed.
 
 Each Servarr chart supports four database backends:
