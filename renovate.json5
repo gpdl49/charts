@@ -1,5 +1,6 @@
-// Renovate config for this repository. It only takes effect once a Renovate
-// instance (app or self-hosted) is set up to run on gpdl49/charts.
+// Renovate config for this repository. Renovate runs self-hosted from
+// gpdl49/homestacks (.github/workflows/renovate.yaml), hourly, so the app key
+// stays out of this public repository.
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: [
