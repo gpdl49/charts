@@ -92,3 +92,7 @@ helm install sonarr oci://ghcr.io/gpdl49/charts/sonarr --version 0.3.4
 ```
 
 `ghcr.io/gpdl49/charts/nzbfast` is not built from this repository.
+
+## License
+
+[MIT](LICENSE).
