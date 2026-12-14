@@ -3,7 +3,7 @@ fullnameOverride: ""
 
 image:
   repository: docker.io/droppedneedle/droppedneedle
-  tag: "v2.15.0"
+  tag: "v3.4.0@sha256:1c49c2fffedd530b65535983c063623347306093637f248334389d7b5c112fa9"
   pullPolicy: IfNotPresent
 
 port: 8688
