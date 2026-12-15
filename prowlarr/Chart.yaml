@@ -2,7 +2,7 @@ apiVersion: v2
 name: prowlarr
 description: Helm chart for Prowlarr - Indexer manager for the Arr stack
 type: application
-version: 0.3.4
+version: 0.3.5
 appVersion: "0.1.3"
 keywords:
   - prowlarr
@@ -19,6 +19,6 @@ dependencies:
     version: "0.1.0"
     repository: file://../servarr-common
   - name: postgresql
-    version: "18.5.5"
+    version: "18.12.34"
     repository: https://charts.bitnami.com/bitnami
     condition: database.postgresBitnami.enabled
