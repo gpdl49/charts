@@ -6,7 +6,7 @@ image:
   repository: seerr-team/seerr
   pullPolicy: IfNotPresent
   # -- Defaults to the chart appVersion.
-  tag: ""
+  tag: "@sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2"
   # -- Image digest, with or without the sha256: prefix.
   digest: ""
 
@@ -121,7 +121,7 @@ volumePermissions:
   image:
     registry: docker.io
     repository: library/busybox
-    tag: latest@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+    tag: latest@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
     pullPolicy: IfNotPresent
     digest: ""
   command:
