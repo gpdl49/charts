@@ -3,7 +3,7 @@ fullnameOverride: ""
 
 image:
   repository: deluan/navidrome
-  tag: "0.64.2"
+  tag: "0.64.2@sha256:38dc2727bfcfd5ede290f8ada114fc90368146f265ae4701ddddbcbe2a44ee52"
   pullPolicy: IfNotPresent
 
 # Rendered verbatim to navidrome.toml (mounted read-only and loaded through
@@ -63,7 +63,7 @@ oauth2Proxy:
   enabled: false
   image:
     repository: quay.io/oauth2-proxy/oauth2-proxy
-    tag: v7.15.4
+    tag: v7.15.4@sha256:b1b2021fe8f4004573e8d690dec6c7bb29cc44364572cf8510a05bf3a0ae2ded
     pullPolicy: IfNotPresent
   port: 4180
   providerDisplayName: ""
